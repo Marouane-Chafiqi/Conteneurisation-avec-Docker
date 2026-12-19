@@ -70,11 +70,9 @@ docker push VOTRE_USER/springdocker:1.0
 | Changement de mot de passe sans effet | Le mot de passe est fixé à la **première** création du volume : `docker compose down -v` puis relancer |
 | `docker-compose: command not found` | Utiliser `docker compose` (sans tiret) |
 
-## Différences avec l'énoncé (et pourquoi)
-- `version: '3.8'` supprimé : obsolète avec Compose v2 (provoque un avertissement).
-- **Healthcheck MySQL + `condition: service_healthy`** : `depends_on` seul ne garantit que l'ordre de *démarrage*, pas que MySQL accepte les connexions (l'app plantait au démarrage).
-- **`build: .`** dans Compose : plus besoin de construire l'image à la main avant.
-- **Dockerfile multi-stage** (build + JRE) : image plus légère, pas de Maven requis, application non exécutée en root.
-- **Mot de passe et ports dans `.env`** plutôt qu'en dur.
-- `allowPublicKeyRetrieval=true&useSSL=false` dans l'URL : requis avec MySQL 8 pour l'utilisateur root.
-- Jeu de données inséré **seulement si la table est vide** (sinon doublons à chaque redémarrage).
+## ScreenShots
+<img width="328" height="115" alt="Capture d&#39;écran 2026-12-19 014413" src="https://github.com/user-attachments/assets/e512bf9c-79bb-481f-940c-d38ec8a071be" />
+<img width="253" height="89" alt="Capture d&#39;écran 2026-12-19 014346" src="https://github.com/user-attachments/assets/89258a38-62f1-43dc-bad1-5c8d3e6307c9" />
+<img width="200" height="250" alt="Capture d&#39;écran 2026-12-19 014356" src="https://github.com/user-attachments/assets/5836e1f6-21ac-473a-9e65-c5fd4b853a31" />
+<img width="216" height="193" alt="Capture d&#39;écran 2026-12-19 014404" src="https://github.com/user-attachments/assets/bf5be5d9-af3b-4ab4-b724-8845dca0bae5" />
+
