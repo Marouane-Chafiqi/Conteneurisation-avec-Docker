@@ -1,0 +1,17 @@
+# Version du sujet : necessite d'avoir compile avant ->  mvn clean package -DskipTests
+#   docker build -f Dockerfile.simple -t ens/springdocker:1.0 .
+
+# Etape 1 : image de base Java
+FROM eclipse-temurin:17-jdk-jammy
+
+# Etape 2 : repertoire de travail
+WORKDIR /app
+
+# Etape 3 : copie du JAR genere
+COPY target/springdocker-0.0.1-SNAPSHOT.jar app.jar
+
+# Etape 4 : port de l'application
+EXPOSE 8080
+
+# Etape 5 : lancement
+ENTRYPOINT ["java", "-jar", "app.jar"]

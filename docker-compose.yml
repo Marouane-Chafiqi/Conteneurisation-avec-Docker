@@ -1,0 +1,55 @@
+# Lancer :  docker compose up -d --build
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-demo_db}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    # depends_on seul n'attend PAS que MySQL soit pret : on teste donc sa sante
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  spring-app:
+    build: .                         # construit l'image a partir du Dockerfile
+    image: ens/springdocker:1.0      # nom/tag de l'image obtenue
+    container_name: spring-app
+    restart: on-failure
+    depends_on:
+      mysql-db:
+        condition: service_healthy   # demarre l'app seulement quand MySQL repond
+    environment:
+      # "mysql-db" = nom du service : Docker Compose fait la resolution DNS entre conteneurs
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/${MYSQL_DATABASE:-demo_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+  # Extension 1 : phpMyAdmin (optionnel)  ->  docker compose --profile tools up -d
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: phpmyadmin
+    profiles: ["tools"]
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql-db
+      PMA_USER: root
+      PMA_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
+    ports:
+      - "${PMA_PORT:-8081}:80"
+
+volumes:
+  mysql-data:
